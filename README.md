@@ -32,11 +32,19 @@ The comparison resamples test rows jointly for both models, separately within th
 
 [Wilson interval reference](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) · [Paired bootstrap reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html)
 
+## Sensitivity to the train/test split
+
+With `--split-stability`, the evaluation repeats the stratified 80/20 split with seeds 0 through 9. Both models use the same rows within each run. Each pipeline is refitted on its own 800 training rows, including imputation and any scaling, and scored on 200 held-out rows, 40 of them positive. The forest's model seed stays at 42 so the experiment varies the split seed.
+
+Random forest ranked higher by ROC AUC on 6 splits and logistic regression on 4. The paired AUC difference (forest minus logistic) ranged from **−0.0435 to +0.0302**, with a median of **+0.0061**. Sensitivity at each model's default decision rule ranged from 0.450 to 0.650 for random forest and 0.350 to 0.725 for logistic regression.
+
+The splits reuse rows from the same synthetic dataset. The observed ranges are descriptive, and the ten comparisons do not provide ten independent estimates. The JSON records every split separately from the original seed-42 holdout.
+
 ## Reproduce
 
 ```bash
 python -m pip install -r requirements-evaluation.txt
-python evaluate.py --audit-legacy preterm_birth_dataset_cleaned.csv
+python evaluate.py --audit-legacy preterm_birth_dataset_cleaned.csv --split-stability
 python -m unittest test_evaluate -v
 ```
 

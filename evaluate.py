@@ -12,13 +12,14 @@ from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import balanced_accuracy_score, confusion_matrix, roc_auc_score
+from sklearn.metrics import balanced_accuracy_score, confusion_matrix, recall_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parent
 SEED = 42
+STABILITY_SEEDS = tuple(range(10))
 
 
 def load_samples(path):
@@ -88,12 +89,14 @@ def paired_auc_interval(labels, reference, candidate, n_resamples=2000, seed=SEE
     }
 
 
-def evaluate(path, legacy_path=None):
-    features, labels = load_samples(path)
-    x_train, x_test, y_train, y_test = train_test_split(
-        features, labels, test_size=0.20, stratify=labels, random_state=SEED,
+def split_samples(features, labels, seed):
+    return train_test_split(
+        features, labels, test_size=0.20, stratify=labels, random_state=seed,
     )
-    methods = {
+
+
+def make_models():
+    return {
         "majority": DummyClassifier(strategy="most_frequent"),
         "logistic": make_pipeline(
             SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(),
@@ -102,9 +105,50 @@ def evaluate(path, legacy_path=None):
             SimpleImputer(strategy="median"), RandomForestClassifier(random_state=SEED),
         ),
     }
+
+
+def split_stability(features, labels):
+    """Describe how the two learned models vary across fixed alternate holdouts."""
+    runs = []
+    for seed in STABILITY_SEEDS:
+        x_train, x_test, y_train, y_test = split_samples(features, labels, seed)
+        models = make_models()
+        run = {
+            "split_seed": seed,
+            "train_rows": len(y_train),
+            "test_rows": len(y_test),
+            "test_positive": int(y_test.sum()),
+        }
+        for name in ("logistic", "random_forest"):
+            model = models[name].fit(x_train, y_train)
+            run[name] = {
+                "roc_auc": float(roc_auc_score(y_test, model.predict_proba(x_test)[:, 1])),
+                "sensitivity": float(recall_score(y_test, model.predict(x_test))),
+            }
+        run["auc_difference"] = run["random_forest"]["roc_auc"] - run["logistic"]["roc_auc"]
+        runs.append(run)
+    differences = [run["auc_difference"] for run in runs]
+    return {
+        "method": "stratified 80/20 holdouts with refitting",
+        "random_forest_seed": SEED,
+        "runs": runs,
+        "auc_difference_summary": {
+            "min": min(differences),
+            "median": float(np.median(differences)),
+            "max": max(differences),
+            "random_forest_higher": sum(difference > 0 for difference in differences),
+            "logistic_higher": sum(difference < 0 for difference in differences),
+            "equal": sum(difference == 0 for difference in differences),
+        },
+    }
+
+
+def evaluate(path, legacy_path=None, *, include_split_stability=False):
+    features, labels = load_samples(path)
+    x_train, x_test, y_train, y_test = split_samples(features, labels, SEED)
     scores = {}
     test_scores = {}
-    for name, model in methods.items():
+    for name, model in make_models().items():
         model.fit(x_train, y_train)
         predictions = model.predict(x_test)
         probabilities = model.predict_proba(x_test)[:, 1]
@@ -145,6 +189,8 @@ def evaluate(path, legacy_path=None):
     }
     if legacy_path is not None:
         result["legacy_split_audit"] = legacy_audit(legacy_path)
+    if include_split_stability:
+        result["split_stability"] = split_stability(features, labels)
     return result
 
 
@@ -152,9 +198,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "preterm_birth_dataset.csv")
     parser.add_argument("--audit-legacy", type=Path, help="Optional archived pre-resampled CSV")
+    parser.add_argument("--split-stability", action="store_true",
+                        help="Refit logistic regression and random forest on ten alternate splits")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    output = json.dumps(evaluate(args.data, args.audit_legacy), indent=2, sort_keys=True) + "\n"
+    result = evaluate(args.data, args.audit_legacy, include_split_stability=args.split_stability)
+    output = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.write_text(output, encoding="utf-8")
     else:

@@ -133,6 +133,170 @@
   "pandas": "2.2.3",
   "scikit_learn": "1.8.0",
   "seed": 42,
+  "split_stability": {
+    "auc_difference_summary": {
+      "equal": 0,
+      "logistic_higher": 4,
+      "max": 0.030156250000000107,
+      "median": 0.006093749999999953,
+      "min": -0.04351562499999995,
+      "random_forest_higher": 6
+    },
+    "method": "stratified 80/20 holdouts with refitting",
+    "random_forest_seed": 42,
+    "runs": [
+      {
+        "auc_difference": 0.010234375000000018,
+        "logistic": {
+          "roc_auc": 0.85921875,
+          "sensitivity": 0.35
+        },
+        "random_forest": {
+          "roc_auc": 0.869453125,
+          "sensitivity": 0.45
+        },
+        "split_seed": 0,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": 0.001953124999999889,
+        "logistic": {
+          "roc_auc": 0.9115625,
+          "sensitivity": 0.7
+        },
+        "random_forest": {
+          "roc_auc": 0.9135156249999999,
+          "sensitivity": 0.625
+        },
+        "split_seed": 1,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": -0.015390624999999991,
+        "logistic": {
+          "roc_auc": 0.9037499999999999,
+          "sensitivity": 0.6
+        },
+        "random_forest": {
+          "roc_auc": 0.888359375,
+          "sensitivity": 0.6
+        },
+        "split_seed": 2,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": 0.016171874999999836,
+        "logistic": {
+          "roc_auc": 0.9215625000000001,
+          "sensitivity": 0.575
+        },
+        "random_forest": {
+          "roc_auc": 0.9377343749999999,
+          "sensitivity": 0.65
+        },
+        "split_seed": 3,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": 0.025859375000000018,
+        "logistic": {
+          "roc_auc": 0.89625,
+          "sensitivity": 0.625
+        },
+        "random_forest": {
+          "roc_auc": 0.922109375,
+          "sensitivity": 0.575
+        },
+        "split_seed": 4,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": 0.014140624999999907,
+        "logistic": {
+          "roc_auc": 0.8628125000000001,
+          "sensitivity": 0.675
+        },
+        "random_forest": {
+          "roc_auc": 0.876953125,
+          "sensitivity": 0.55
+        },
+        "split_seed": 5,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": 0.030156250000000107,
+        "logistic": {
+          "roc_auc": 0.8223437499999999,
+          "sensitivity": 0.55
+        },
+        "random_forest": {
+          "roc_auc": 0.8525,
+          "sensitivity": 0.525
+        },
+        "split_seed": 6,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": -0.04351562499999995,
+        "logistic": {
+          "roc_auc": 0.8626562499999999,
+          "sensitivity": 0.55
+        },
+        "random_forest": {
+          "roc_auc": 0.819140625,
+          "sensitivity": 0.45
+        },
+        "split_seed": 7,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": -0.03312499999999996,
+        "logistic": {
+          "roc_auc": 0.9299999999999999,
+          "sensitivity": 0.725
+        },
+        "random_forest": {
+          "roc_auc": 0.896875,
+          "sensitivity": 0.65
+        },
+        "split_seed": 8,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      },
+      {
+        "auc_difference": -0.018046875000000018,
+        "logistic": {
+          "roc_auc": 0.9306249999999999,
+          "sensitivity": 0.475
+        },
+        "random_forest": {
+          "roc_auc": 0.9125781249999999,
+          "sensitivity": 0.625
+        },
+        "split_seed": 9,
+        "test_positive": 40,
+        "test_rows": 200,
+        "train_rows": 800
+      }
+    ]
+  },
   "test_positive": 40,
   "test_rows": 200,
   "train_rows": 800
