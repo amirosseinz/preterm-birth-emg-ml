@@ -12,7 +12,13 @@ from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import balanced_accuracy_score, confusion_matrix, recall_score, roc_auc_score
+from sklearn.metrics import (
+    average_precision_score,
+    balanced_accuracy_score,
+    confusion_matrix,
+    recall_score,
+    roc_auc_score,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -118,11 +124,14 @@ def split_stability(features, labels):
             "train_rows": len(y_train),
             "test_rows": len(y_test),
             "test_positive": int(y_test.sum()),
+            "test_positive_prevalence": float(y_test.mean()),
         }
         for name in ("logistic", "random_forest"):
             model = models[name].fit(x_train, y_train)
+            probabilities = model.predict_proba(x_test)[:, 1]
             run[name] = {
-                "roc_auc": float(roc_auc_score(y_test, model.predict_proba(x_test)[:, 1])),
+                "roc_auc": float(roc_auc_score(y_test, probabilities)),
+                "average_precision": float(average_precision_score(y_test, probabilities)),
                 "sensitivity": float(recall_score(y_test, model.predict(x_test))),
             }
         run["auc_difference"] = run["random_forest"]["roc_auc"] - run["logistic"]["roc_auc"]
@@ -157,6 +166,7 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
         tn, fp, fn, tp = (int(x) for x in matrix.ravel())
         scores[name] = {
             "roc_auc": float(roc_auc_score(y_test, probabilities)),
+            "average_precision": float(average_precision_score(y_test, probabilities)),
             "balanced_accuracy": float(balanced_accuracy_score(y_test, predictions)),
             "sensitivity": tp / (tp + fn),
             "specificity": tn / (tn + fp),
@@ -179,6 +189,7 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
         "train_rows": len(y_train),
         "test_rows": len(y_test),
         "test_positive": int(y_test.sum()),
+        "test_positive_prevalence": float(y_test.mean()),
         "missing_feature_values": int(features.isna().sum().sum()),
         "models": scores,
         "paired_auc_comparison": {

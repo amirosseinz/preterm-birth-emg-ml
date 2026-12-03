@@ -8,11 +8,13 @@ The original notebook upsampled the positive class by sampling rows with replace
 
 The supported evaluation splits the 1,000 raw rows first, keeps the original prevalence, and fits imputation and scaling on training data through scikit-learn pipelines. It rejects exact duplicate feature rows before splitting. The fixed holdout contains 200 rows, including 40 positive examples.
 
-| Model | Balanced accuracy | ROC AUC | Sensitivity | Specificity |
-|---|---:|---:|---:|---:|
-| Majority class | 0.500 | 0.500 | 0.000 | 1.000 |
-| Logistic regression | 0.781 | 0.895 | 0.575 | 0.988 |
-| Random forest | 0.806 | 0.896 | 0.625 | 0.988 |
+| Model | Balanced accuracy | ROC AUC | Average precision | Sensitivity | Specificity |
+|---|---:|---:|---:|---:|---:|
+| Majority class | 0.500 | 0.500 | 0.200 | 0.000 | 1.000 |
+| Logistic regression | 0.781 | 0.895 | 0.787 | 0.575 | 0.988 |
+| Random forest | 0.806 | 0.896 | 0.822 | 0.625 | 0.988 |
+
+[Average precision](https://scikit-learn.org/1.8/modules/generated/sklearn.metrics.average_precision_score.html) summarises precision across recall levels for the positive class. The constant-score majority model matches the holdout's positive prevalence of 0.200. Compare these scores at the reported prevalence because the baseline changes with the class balance.
 
 The random forest identified 25 of the 40 positive test examples and missed 15. The experiment uses a single synthetic data source and one holdout. Generalisation to real measurements is unknown.
 
@@ -37,6 +39,8 @@ The comparison resamples test rows jointly for both models, separately within th
 With `--split-stability`, the evaluation repeats the stratified 80/20 split with seeds 0 through 9. Both models use the same rows within each run. Each pipeline is refitted on its own 800 training rows, including imputation and any scaling, and scored on 200 held-out rows, 40 of them positive. The forest's model seed stays at 42 so the experiment varies the split seed.
 
 Random forest ranked higher by ROC AUC on 6 splits and logistic regression on 4. The paired AUC difference (forest minus logistic) ranged from **−0.0435 to +0.0302**, with a median of **+0.0061**. Sensitivity at each model's default decision rule ranged from 0.450 to 0.650 for random forest and 0.350 to 0.725 for logistic regression.
+
+Random forest ranked higher by average precision on 7 of the 10 splits. Its average precision ranged from 0.695 to 0.840. Logistic regression ranged from 0.677 to 0.847. Each split had a positive prevalence of 0.200.
 
 The splits reuse rows from the same synthetic dataset. The observed ranges are descriptive, and the ten comparisons do not provide ten independent estimates. The JSON records every split separately from the original seed-42 holdout.
 
