@@ -18,6 +18,12 @@ The supported evaluation splits the 1,000 raw rows first, keeps the original pre
 
 The random forest identified 25 of the 40 positive test examples and missed 15. The experiment uses a single synthetic data source and one holdout. Generalisation to real measurements is unknown.
 
+## Probability error on the synthetic holdouts
+
+The [Brier score](https://scikit-learn.org/1.8/modules/generated/sklearn.metrics.brier_score_loss.html) measures the mean squared error of positive-class probabilities against the binary labels. Lower is better. Each split has a constant forecast fitted to the positive rate in the training rows, reported separately from the majority classifier.
+
+On the fixed holdout, the forest scored **0.0756**, logistic regression **0.0828**, the training-prevalence forecast **0.1600**, and the majority classifier **0.2000**. Across the ten alternate splits, the forest scored lower than logistic regression on eight. The forest ranged from 0.0708 to 0.1032 and logistic regression from 0.0720 to 0.1066. These scores describe probability error on the synthetic data. They do not establish calibration on real measurements.
+
 ## Uncertainty on the fixed synthetic holdout
 
 The evaluation reports 95% Wilson score intervals with the positive and negative test counts for each model.

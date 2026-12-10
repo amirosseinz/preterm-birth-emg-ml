@@ -15,6 +15,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
     balanced_accuracy_score,
+    brier_score_loss,
     confusion_matrix,
     recall_score,
     roc_auc_score,
@@ -113,6 +114,15 @@ def make_models():
     }
 
 
+def prevalence_baseline(y_train, y_test):
+    """Score a constant forecast fitted only to the training labels."""
+    probability = float(y_train.mean())
+    return {
+        "positive_probability": probability,
+        "brier_score": float(brier_score_loss(y_test, np.full(len(y_test), probability))),
+    }
+
+
 def split_stability(features, labels):
     """Describe how the two learned models vary across fixed alternate holdouts."""
     runs = []
@@ -125,6 +135,7 @@ def split_stability(features, labels):
             "test_rows": len(y_test),
             "test_positive": int(y_test.sum()),
             "test_positive_prevalence": float(y_test.mean()),
+            "prevalence_baseline": prevalence_baseline(y_train, y_test),
         }
         for name in ("logistic", "random_forest"):
             model = models[name].fit(x_train, y_train)
@@ -132,6 +143,7 @@ def split_stability(features, labels):
             run[name] = {
                 "roc_auc": float(roc_auc_score(y_test, probabilities)),
                 "average_precision": float(average_precision_score(y_test, probabilities)),
+                "brier_score": float(brier_score_loss(y_test, probabilities)),
                 "sensitivity": float(recall_score(y_test, model.predict(x_test))),
             }
         run["auc_difference"] = run["random_forest"]["roc_auc"] - run["logistic"]["roc_auc"]
@@ -167,6 +179,7 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
         scores[name] = {
             "roc_auc": float(roc_auc_score(y_test, probabilities)),
             "average_precision": float(average_precision_score(y_test, probabilities)),
+            "brier_score": float(brier_score_loss(y_test, probabilities)),
             "balanced_accuracy": float(balanced_accuracy_score(y_test, predictions)),
             "sensitivity": tp / (tp + fn),
             "specificity": tn / (tn + fp),
@@ -190,6 +203,7 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
         "test_rows": len(y_test),
         "test_positive": int(y_test.sum()),
         "test_positive_prevalence": float(y_test.mean()),
+        "prevalence_baseline": prevalence_baseline(y_train, y_test),
         "missing_feature_values": int(features.isna().sum().sum()),
         "models": scores,
         "paired_auc_comparison": {

@@ -30,6 +30,7 @@
           "trials": 160
         }
       },
+      "brier_score": 0.08277866530304027,
       "confusion_matrix": [
         [
           158,
@@ -67,6 +68,7 @@
           "trials": 160
         }
       },
+      "brier_score": 0.2,
       "confusion_matrix": [
         [
           160,
@@ -104,6 +106,7 @@
           "trials": 160
         }
       },
+      "brier_score": 0.07557449999999999,
       "confusion_matrix": [
         [
           158,
@@ -134,6 +137,10 @@
     "seed": 42
   },
   "pandas": "2.2.3",
+  "prevalence_baseline": {
+    "brier_score": 0.16000000000000003,
+    "positive_probability": 0.2
+  },
   "scikit_learn": "1.8.0",
   "seed": 42,
   "split_stability": {
@@ -152,11 +159,17 @@
         "auc_difference": 0.010234375000000018,
         "logistic": {
           "average_precision": 0.6893956593647612,
+          "brier_score": 0.10660684485478185,
           "roc_auc": 0.85921875,
           "sensitivity": 0.35
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.7257013693985244,
+          "brier_score": 0.09652799999999999,
           "roc_auc": 0.869453125,
           "sensitivity": 0.45
         },
@@ -170,11 +183,17 @@
         "auc_difference": 0.001953124999999889,
         "logistic": {
           "average_precision": 0.822832447284847,
+          "brier_score": 0.08033201406836604,
           "roc_auc": 0.9115625,
           "sensitivity": 0.7
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.8105366492850193,
+          "brier_score": 0.08087249999999999,
           "roc_auc": 0.9135156249999999,
           "sensitivity": 0.625
         },
@@ -188,11 +207,17 @@
         "auc_difference": -0.015390624999999991,
         "logistic": {
           "average_precision": 0.7549911820643523,
+          "brier_score": 0.09286156588361436,
           "roc_auc": 0.9037499999999999,
           "sensitivity": 0.6
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.7901783834944045,
+          "brier_score": 0.0844975,
           "roc_auc": 0.888359375,
           "sensitivity": 0.6
         },
@@ -206,11 +231,17 @@
         "auc_difference": 0.016171874999999836,
         "logistic": {
           "average_precision": 0.8029576087589801,
+          "brier_score": 0.08330569426310161,
           "roc_auc": 0.9215625000000001,
           "sensitivity": 0.575
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.839529497150176,
+          "brier_score": 0.07084499999999999,
           "roc_auc": 0.9377343749999999,
           "sensitivity": 0.65
         },
@@ -224,11 +255,17 @@
         "auc_difference": 0.025859375000000018,
         "logistic": {
           "average_precision": 0.7747825015800136,
+          "brier_score": 0.08696567168551785,
           "roc_auc": 0.89625,
           "sensitivity": 0.625
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.8166277737335985,
+          "brier_score": 0.08053800000000001,
           "roc_auc": 0.922109375,
           "sensitivity": 0.575
         },
@@ -242,11 +279,17 @@
         "auc_difference": 0.014140624999999907,
         "logistic": {
           "average_precision": 0.777442576219275,
+          "brier_score": 0.09128253089786088,
           "roc_auc": 0.8628125000000001,
           "sensitivity": 0.675
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.7842214710955702,
+          "brier_score": 0.082637,
           "roc_auc": 0.876953125,
           "sensitivity": 0.55
         },
@@ -260,11 +303,17 @@
         "auc_difference": 0.030156250000000107,
         "logistic": {
           "average_precision": 0.6983177269870511,
+          "brier_score": 0.10542515203788026,
           "roc_auc": 0.8223437499999999,
           "sensitivity": 0.55
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.7193950639897468,
+          "brier_score": 0.09732850000000001,
           "roc_auc": 0.8525,
           "sensitivity": 0.525
         },
@@ -278,11 +327,17 @@
         "auc_difference": -0.04351562499999995,
         "logistic": {
           "average_precision": 0.6773230500072479,
+          "brier_score": 0.10495775126906008,
           "roc_auc": 0.8626562499999999,
           "sensitivity": 0.55
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.6949888655193346,
+          "brier_score": 0.103172,
           "roc_auc": 0.819140625,
           "sensitivity": 0.45
         },
@@ -296,11 +351,17 @@
         "auc_difference": -0.03312499999999996,
         "logistic": {
           "average_precision": 0.8396213136715894,
+          "brier_score": 0.07198488774227163,
           "roc_auc": 0.9299999999999999,
           "sensitivity": 0.725
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.8224258799453447,
+          "brier_score": 0.0764345,
           "roc_auc": 0.896875,
           "sensitivity": 0.65
         },
@@ -314,11 +375,17 @@
         "auc_difference": -0.018046875000000018,
         "logistic": {
           "average_precision": 0.8473101346123952,
+          "brier_score": 0.07942377715476359,
           "roc_auc": 0.9306249999999999,
           "sensitivity": 0.475
         },
+        "prevalence_baseline": {
+          "brier_score": 0.16000000000000003,
+          "positive_probability": 0.2
+        },
         "random_forest": {
           "average_precision": 0.8305698275796802,
+          "brier_score": 0.073485,
           "roc_auc": 0.9125781249999999,
           "sensitivity": 0.625
         },
