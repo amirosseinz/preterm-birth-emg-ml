@@ -54,8 +54,10 @@ The splits reuse rows from the same synthetic dataset. The observed ranges are d
 
 ```bash
 python -m pip install -r requirements-evaluation.txt
-python evaluate.py --audit-legacy preterm_birth_dataset_cleaned.csv --split-stability
+python evaluate.py --audit-legacy preterm_birth_dataset_cleaned.csv --split-stability | diff -u evaluation.json -
 python -m unittest test_evaluate -v
 ```
+
+`data_sha256` identifies the exact CSV bytes used for evaluation. The fixed and alternate splits each record `train_rows_sha256` and `test_rows_sha256`. Under `sorted-csv-row-indices-v1`, the first parsed data row after the header has position 0. Each hash uses the partition's row positions in numeric order, joined by commas and encoded in ASCII with no trailing newline. Compare the split hashes alongside `data_sha256` to verify that the same CSV rows went into each partition. These hashes describe membership regardless of row order within a partition.
 
 [Recorded results and input hash](evaluation.json) · [Original exploratory notebook](Model.ipynb)

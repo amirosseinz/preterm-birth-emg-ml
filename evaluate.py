@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+from io import BytesIO
 from pathlib import Path
 from statistics import NormalDist
 
@@ -27,10 +28,11 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parent
 SEED = 42
 STABILITY_SEEDS = tuple(range(10))
+SPLIT_MEMBERSHIP_FORMAT = "sorted-csv-row-indices-v1"
 
 
 def load_samples(path):
-    data = pd.read_csv(path)
+    data = pd.read_csv(path).reset_index(drop=True)
     if data["Target"].isna().any() or set(data["Target"]) != {0, 1}:
         raise ValueError("Target must contain both binary labels with no missing values.")
     features = data.drop(columns="Target").apply(pd.to_numeric)
@@ -102,6 +104,12 @@ def split_samples(features, labels, seed):
     )
 
 
+def row_membership_sha256(indices):
+    """Fingerprint the zero-based CSV row positions in a partition."""
+    payload = ",".join(map(str, sorted(indices))).encode("ascii")
+    return hashlib.sha256(payload).hexdigest()
+
+
 def make_models():
     return {
         "majority": DummyClassifier(strategy="most_frequent"),
@@ -133,6 +141,8 @@ def split_stability(features, labels):
             "split_seed": seed,
             "train_rows": len(y_train),
             "test_rows": len(y_test),
+            "train_rows_sha256": row_membership_sha256(x_train.index),
+            "test_rows_sha256": row_membership_sha256(x_test.index),
             "test_positive": int(y_test.sum()),
             "test_positive_prevalence": float(y_test.mean()),
             "prevalence_baseline": prevalence_baseline(y_train, y_test),
@@ -165,7 +175,8 @@ def split_stability(features, labels):
 
 
 def evaluate(path, legacy_path=None, *, include_split_stability=False):
-    features, labels = load_samples(path)
+    data_bytes = path.read_bytes()
+    features, labels = load_samples(BytesIO(data_bytes))
     x_train, x_test, y_train, y_test = split_samples(features, labels, SEED)
     scores = {}
     test_scores = {}
@@ -194,13 +205,16 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
             },
         }
     result = {
-        "data_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "data_sha256": hashlib.sha256(data_bytes).hexdigest(),
         "seed": SEED,
         "scikit_learn": sklearn.__version__,
         "numpy": np.__version__,
         "pandas": pd.__version__,
         "train_rows": len(y_train),
         "test_rows": len(y_test),
+        "split_membership_format": SPLIT_MEMBERSHIP_FORMAT,
+        "train_rows_sha256": row_membership_sha256(x_train.index),
+        "test_rows_sha256": row_membership_sha256(x_test.index),
         "test_positive": int(y_test.sum()),
         "test_positive_prevalence": float(y_test.mean()),
         "prevalence_baseline": prevalence_baseline(y_train, y_test),

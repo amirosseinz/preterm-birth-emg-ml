@@ -1,9 +1,18 @@
+import hashlib
 import unittest
 
 import numpy as np
 from scipy.stats import binomtest
 
-from evaluate import paired_auc_interval, wilson_interval
+from evaluate import paired_auc_interval, row_membership_sha256, wilson_interval
+
+
+class SplitMembershipTests(unittest.TestCase):
+    def test_fingerprint_uses_sorted_csv_positions(self):
+        expected = hashlib.sha256(b"0,2,10").hexdigest()
+        self.assertEqual(row_membership_sha256([10, 0, 2]), expected)
+        self.assertEqual(row_membership_sha256([2, 10, 0]), expected)
+        self.assertNotEqual(row_membership_sha256([2, 10, 1]), expected)
 
 
 class EvaluationIntervalTests(unittest.TestCase):

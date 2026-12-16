@@ -143,6 +143,7 @@
   },
   "scikit_learn": "1.8.0",
   "seed": 42,
+  "split_membership_format": "sorted-csv-row-indices-v1",
   "split_stability": {
     "auc_difference_summary": {
       "equal": 0,
@@ -177,7 +178,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "975aef0d44211feb8a4c880798cb683e09ae604625000711fe7f9c1838932c61",
+        "train_rows": 800,
+        "train_rows_sha256": "0dac9a302abc5eb42efa282097fe56afea976fcad04f983ca2b9bd8befaf2daf"
       },
       {
         "auc_difference": 0.001953124999999889,
@@ -201,7 +204,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "89f9a181efdc2f9db9c002683d16c1bc4866928bbe8d6c72db92c3c0fc246730",
+        "train_rows": 800,
+        "train_rows_sha256": "8bbbd1045c51c6932017805c07f93fdab475480c9ce617b781c94e5b25dd2412"
       },
       {
         "auc_difference": -0.015390624999999991,
@@ -225,7 +230,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "1cae06c1783fff8b8ceb5feeb82a9c283092751db3272bd1d6aeb3322d3e0d13",
+        "train_rows": 800,
+        "train_rows_sha256": "c7346f61831242acd95a80ecc9098d73da40f67a7060fc097e6a3a89ee513223"
       },
       {
         "auc_difference": 0.016171874999999836,
@@ -249,7 +256,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "582b63cb2382f706f1610e1b3b8c0086e0168679364e2d8b1b7e644332152bff",
+        "train_rows": 800,
+        "train_rows_sha256": "3a81f098e4b26350db5cf0075b75052f35cb586afc657a366abb7d1fe2b937f6"
       },
       {
         "auc_difference": 0.025859375000000018,
@@ -273,7 +282,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "bb5b2c41fcae3dcef4b9a705b83160592e1a30eb0a1f04b1d48775c44cdca9db",
+        "train_rows": 800,
+        "train_rows_sha256": "b4438a5acd6310415fba5106f0cd1259fc4494eb8305ab52e5861599d7ff33ca"
       },
       {
         "auc_difference": 0.014140624999999907,
@@ -297,7 +308,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "e5112f51a72818d65d2e98659ba01727eb317b11457cafb164b55c8e47da8a12",
+        "train_rows": 800,
+        "train_rows_sha256": "00e8a60f5e37ad1858df12bb3df02291d36ce3232718184fa6d5f7f2c90b0616"
       },
       {
         "auc_difference": 0.030156250000000107,
@@ -321,7 +334,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "89863d6dfc2033e7726909f9607c8551ead4d22962428f07af0a832e77e112a7",
+        "train_rows": 800,
+        "train_rows_sha256": "608196ace9a8f26ff024fe9ce5f552eef30db06225a4b91e8fd01b7f0b1065bc"
       },
       {
         "auc_difference": -0.04351562499999995,
@@ -345,7 +360,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "ada0966e027257a9844629de09cc8106e20468f0f8ac3099f07f9e310e768ef4",
+        "train_rows": 800,
+        "train_rows_sha256": "20b35c4911dfc37ec8240f05952c983a87c4354390e1cf439ecfae0fb68af013"
       },
       {
         "auc_difference": -0.03312499999999996,
@@ -369,7 +386,9 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "ced1e7b28001f7cf677cad10294794e7ecac527bddad3790bd8d582244af99a5",
+        "train_rows": 800,
+        "train_rows_sha256": "8351ea5e2333a0872591f119168449669c61231e36b78105e1ef5cdd4f074f90"
       },
       {
         "auc_difference": -0.018046875000000018,
@@ -393,12 +412,16 @@
         "test_positive": 40,
         "test_positive_prevalence": 0.2,
         "test_rows": 200,
-        "train_rows": 800
+        "test_rows_sha256": "afc195f1987c40e2b6c58875393d065fa1bbcf160fb38cf25f3ae6bbb3910aec",
+        "train_rows": 800,
+        "train_rows_sha256": "5d40a9df2af9dd2913804b605320604d436a2d855b3f8b6e7cb02e719dee4ad8"
       }
     ]
   },
   "test_positive": 40,
   "test_positive_prevalence": 0.2,
   "test_rows": 200,
-  "train_rows": 800
+  "test_rows_sha256": "527e1eb49453366589670a3a4c7e421c5c22339dadeef92937d0bc93c5f2db06",
+  "train_rows": 800,
+  "train_rows_sha256": "5c65fe273863de84784b98ca9af2b488097057a7c54b0848811eec8474e778c5"
 }
