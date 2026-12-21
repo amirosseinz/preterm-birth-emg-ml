@@ -24,6 +24,15 @@ The [Brier score](https://scikit-learn.org/1.8/modules/generated/sklearn.metrics
 
 On the fixed holdout, the forest scored **0.0756**, logistic regression **0.0828**, the training-prevalence forecast **0.1600**, and the majority classifier **0.2000**. Across the ten alternate splits, the forest scored lower than logistic regression on eight. The forest ranged from 0.0708 to 0.1032 and logistic regression from 0.0720 to 0.1066. These scores describe probability error on the synthetic data. They do not establish calibration on real measurements.
 
+The fixed holdout also reports Brier scores grouped by feature completeness before imputation. The same fitted models score both groups.
+
+| Holdout rows | Rows | Positive rows | Logistic | Random forest | Training prevalence forecast |
+|---|---:|---:|---:|---:|---:|
+| Complete features | 184 | 36 | 0.0849 | 0.0813 | 0.1574 |
+| At least one missing feature | 16 | 4 | 0.0586 | 0.0093 | 0.1900 |
+
+The 16-row group is a descriptive check of this synthetic holdout. Its lower error does not establish robustness to missing measurements elsewhere. The JSON reports an empty group's score as `null`.
+
 ## Uncertainty on the fixed synthetic holdout
 
 The evaluation reports 95% Wilson score intervals with the positive and negative test counts for each model.

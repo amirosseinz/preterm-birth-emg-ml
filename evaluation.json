@@ -1,5 +1,27 @@
 {
   "data_sha256": "1a36e572ccbc41831afd9e4f7dbd51892cca45f1b056c588a9e85166a1b54d4c",
+  "holdout_by_missingness": {
+    "complete_features": {
+      "brier_scores": {
+        "logistic": 0.0848829486565839,
+        "majority": 0.1956521739130435,
+        "random_forest": 0.08133478260869564,
+        "training_prevalence": 0.15739130434782614
+      },
+      "positive_rows": 36,
+      "rows": 184
+    },
+    "missing_features": {
+      "brier_scores": {
+        "logistic": 0.05857940673728852,
+        "majority": 0.25,
+        "random_forest": 0.009331250000000003,
+        "training_prevalence": 0.19000000000000003
+      },
+      "positive_rows": 4,
+      "rows": 16
+    }
+  },
   "legacy_split_audit": {
     "processed_rows": 1440,
     "test_rows": 432,

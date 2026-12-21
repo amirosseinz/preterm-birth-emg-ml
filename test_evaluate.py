@@ -2,9 +2,30 @@ import hashlib
 import unittest
 
 import numpy as np
+import pandas as pd
 from scipy.stats import binomtest
 
-from evaluate import paired_auc_interval, row_membership_sha256, wilson_interval
+from evaluate import holdout_by_missingness, paired_auc_interval, row_membership_sha256, wilson_interval
+
+
+class MissingnessTests(unittest.TestCase):
+    def test_holdout_slices_pair_predictions_with_original_rows(self):
+        features = pd.DataFrame({"one": [1.0, np.nan, 3.0], "two": [2.0, 2.0, np.nan]},
+                                index=[6, 8, 1])
+        labels = pd.Series([0, 1, 1], index=features.index)
+        report = holdout_by_missingness(features, labels, {"model": np.array([0.4, 0.7, 0.9])})
+        complete, missing = report["complete_features"], report["missing_features"]
+        self.assertEqual((complete["rows"], complete["positive_rows"]), (1, 0))
+        self.assertEqual((missing["rows"], missing["positive_rows"]), (2, 2))
+        self.assertAlmostEqual(complete["brier_scores"]["model"], 0.16)
+        self.assertAlmostEqual(missing["brier_scores"]["model"], 0.05)
+
+    def test_empty_holdout_slice_has_no_brier_score(self):
+        features = pd.DataFrame({"one": [1.0, 2.0]})
+        report = holdout_by_missingness(features, pd.Series([0, 1]), {"model": np.array([0.1, 0.9])})
+        self.assertEqual(report["missing_features"], {
+            "rows": 0, "positive_rows": 0, "brier_scores": {"model": None},
+        })
 
 
 class SplitMembershipTests(unittest.TestCase):

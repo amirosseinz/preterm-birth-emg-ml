@@ -131,6 +131,23 @@ def prevalence_baseline(y_train, y_test):
     }
 
 
+def holdout_by_missingness(x_test, y_test, forecasts):
+    """Group held-out forecasts by whether a row needed imputation."""
+    missing = x_test.isna().any(axis=1).to_numpy()
+    report = {}
+    for name, mask in (("complete_features", ~missing), ("missing_features", missing)):
+        labels = y_test[mask]
+        report[name] = {
+            "rows": len(labels),
+            "positive_rows": int(labels.sum()),
+            "brier_scores": {
+                model: float(brier_score_loss(labels, probabilities[mask], pos_label=1)) if len(labels) else None
+                for model, probabilities in forecasts.items()
+            },
+        }
+    return report
+
+
 def split_stability(features, labels):
     """Describe how the two learned models vary across fixed alternate holdouts."""
     runs = []
@@ -204,6 +221,8 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
                                 "interval": wilson_interval(tn, tn + fp)},
             },
         }
+    baseline = prevalence_baseline(y_train, y_test)
+    forecasts = {**test_scores, "training_prevalence": np.full(len(y_test), baseline["positive_probability"])}
     result = {
         "data_sha256": hashlib.sha256(data_bytes).hexdigest(),
         "seed": SEED,
@@ -217,9 +236,10 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
         "test_rows_sha256": row_membership_sha256(x_test.index),
         "test_positive": int(y_test.sum()),
         "test_positive_prevalence": float(y_test.mean()),
-        "prevalence_baseline": prevalence_baseline(y_train, y_test),
+        "prevalence_baseline": baseline,
         "missing_feature_values": int(features.isna().sum().sum()),
         "models": scores,
+        "holdout_by_missingness": holdout_by_missingness(x_test, y_test, forecasts),
         "paired_auc_comparison": {
             "reference": "logistic",
             "candidate": "random_forest",
