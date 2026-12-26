@@ -1,14 +1,48 @@
 import hashlib
 import unittest
+from unittest.mock import Mock
 
 import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 
-from evaluate import holdout_by_missingness, paired_auc_interval, row_membership_sha256, wilson_interval
+from evaluate import feature_masking_audit, holdout_by_missingness, paired_auc_interval, row_membership_sha256, wilson_interval
 
 
 class MissingnessTests(unittest.TestCase):
+    def test_feature_masking_changes_one_column_on_the_same_rows(self):
+        features = pd.DataFrame({"one": [1.0, np.nan, 3.0], "two": [2.0, 2.0, 4.0]}, index=[6, 8, 1])
+        original = features.copy()
+        labels = pd.Series([0, 0, 1], index=features.index)
+        model = Mock()
+        model.predict_proba.side_effect = [
+            np.array([[0.9, 0.1], [0.1, 0.9]]),
+            np.array([[0.5, 0.5], [0.1, 0.9]]),
+            np.array([[0.9, 0.1], [0.4, 0.6]]),
+        ]
+        report = feature_masking_audit({"model": model}, features, labels)
+        self.assertEqual((report["rows"], report["positive_rows"]), (2, 1))
+        self.assertAlmostEqual(report["complete_brier_scores"]["model"], 0.01)
+        rows = original.loc[[6, 1]]
+        masked = report["by_masked_feature"]
+        for i, (feature, expected) in enumerate((("one", 0.13), ("two", 0.085)), start=1):
+            with self.subTest(feature=feature):
+                actual_input = model.predict_proba.call_args_list[i].args[0]
+                pd.testing.assert_frame_equal(actual_input, rows.assign(**{feature: np.nan}))
+                self.assertAlmostEqual(masked[feature]["model"]["brier_score"], expected)
+                self.assertAlmostEqual(masked[feature]["model"]["change_from_complete"], expected - 0.01)
+        pd.testing.assert_frame_equal(model.predict_proba.call_args_list[0].args[0], rows)
+        pd.testing.assert_frame_equal(features, original)
+        model.fit.assert_not_called()
+
+    def test_feature_masking_skips_prediction_when_no_rows_are_complete(self):
+        model = Mock()
+        features = pd.DataFrame({"one": [1.0, np.nan], "two": [np.nan, 2.0]})
+        report = feature_masking_audit({"model": model}, features, pd.Series([0, 1]))
+        self.assertEqual(report, {"rows": 0, "positive_rows": 0, "complete_brier_scores": {},
+                                  "by_masked_feature": {}})
+        model.predict_proba.assert_not_called()
+
     def test_holdout_slices_pair_predictions_with_original_rows(self):
         features = pd.DataFrame({"one": [1.0, np.nan, 3.0], "two": [2.0, 2.0, np.nan]},
                                 index=[6, 8, 1])

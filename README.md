@@ -33,6 +33,12 @@ The fixed holdout also reports Brier scores grouped by feature completeness befo
 
 The 16-row group is a descriptive check of this synthetic holdout. Its lower error does not establish robustness to missing measurements elsewhere. The JSON reports an empty group's score as `null`.
 
+## Sensitivity to a missing feature
+
+With `--feature-masking`, the fitted logistic regression and random forest score 184 complete test rows using the original values. The audit then re-scores those rows once per feature, setting that feature to missing in every row. Each model keeps its training-set imputer. The report gives the masked Brier score and its change from the complete-row score for each feature.
+
+Masking `Sample_Entropy` produced the largest Brier score increase for both models. Logistic regression rose from **0.0849 to 0.1129**, and random forest rose from **0.0813 to 0.1168**. This measures sensitivity to losing a single feature on one synthetic holdout.
+
 ## Uncertainty on the fixed synthetic holdout
 
 The evaluation reports 95% Wilson score intervals with the positive and negative test counts for each model.
@@ -63,7 +69,7 @@ The splits reuse rows from the same synthetic dataset. The observed ranges are d
 
 ```bash
 python -m pip install -r requirements-evaluation.txt
-python evaluate.py --audit-legacy preterm_birth_dataset_cleaned.csv --split-stability | diff -u evaluation.json -
+python evaluate.py --audit-legacy preterm_birth_dataset_cleaned.csv --split-stability --feature-masking | diff -u evaluation.json -
 python -m unittest test_evaluate -v
 ```
 

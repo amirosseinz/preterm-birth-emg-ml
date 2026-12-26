@@ -148,6 +148,36 @@ def holdout_by_missingness(x_test, y_test, forecasts):
     return report
 
 
+def feature_masking_audit(models, x_test, y_test):
+    """Re-score complete holdout rows with one feature missing at a time."""
+    complete = x_test.dropna()
+    labels = y_test.loc[complete.index]
+    report = {
+        "rows": len(labels),
+        "positive_rows": int(labels.sum()),
+        "complete_brier_scores": {},
+        "by_masked_feature": {},
+    }
+    if labels.empty:
+        return report
+
+    def scores(features):
+        return {
+            name: float(brier_score_loss(labels, model.predict_proba(features)[:, 1], pos_label=1))
+            for name, model in models.items()
+        }
+
+    baseline = scores(complete)
+    report["complete_brier_scores"] = baseline
+    for feature in complete:
+        masked = complete.assign(**{feature: np.nan})
+        report["by_masked_feature"][feature] = {
+            name: {"brier_score": score, "change_from_complete": score - baseline[name]}
+            for name, score in scores(masked).items()
+        }
+    return report
+
+
 def split_stability(features, labels):
     """Describe how the two learned models vary across fixed alternate holdouts."""
     runs = []
@@ -191,13 +221,14 @@ def split_stability(features, labels):
     }
 
 
-def evaluate(path, legacy_path=None, *, include_split_stability=False):
+def evaluate(path, legacy_path=None, *, include_split_stability=False, include_feature_masking=False):
     data_bytes = path.read_bytes()
     features, labels = load_samples(BytesIO(data_bytes))
     x_train, x_test, y_train, y_test = split_samples(features, labels, SEED)
     scores = {}
     test_scores = {}
-    for name, model in make_models().items():
+    models = make_models()
+    for name, model in models.items():
         model.fit(x_train, y_train)
         predictions = model.predict(x_test)
         probabilities = model.predict_proba(x_test)[:, 1]
@@ -250,6 +281,9 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False):
         result["legacy_split_audit"] = legacy_audit(legacy_path)
     if include_split_stability:
         result["split_stability"] = split_stability(features, labels)
+    if include_feature_masking:
+        learned_models = {name: models[name] for name in ("logistic", "random_forest")}
+        result["feature_masking"] = feature_masking_audit(learned_models, x_test, y_test)
     return result
 
 
@@ -259,9 +293,12 @@ def main():
     parser.add_argument("--audit-legacy", type=Path, help="Optional archived pre-resampled CSV")
     parser.add_argument("--split-stability", action="store_true",
                         help="Refit logistic regression and random forest on ten alternate splits")
+    parser.add_argument("--feature-masking", action="store_true",
+                        help="Compare probability error after masking one feature at a time on the fixed holdout")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    result = evaluate(args.data, args.audit_legacy, include_split_stability=args.split_stability)
+    result = evaluate(args.data, args.audit_legacy, include_split_stability=args.split_stability,
+                      include_feature_masking=args.feature_masking)
     output = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.write_text(output, encoding="utf-8")

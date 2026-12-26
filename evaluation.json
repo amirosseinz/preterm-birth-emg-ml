@@ -1,5 +1,105 @@
 {
   "data_sha256": "1a36e572ccbc41831afd9e4f7dbd51892cca45f1b056c588a9e85166a1b54d4c",
+  "feature_masking": {
+    "by_masked_feature": {
+      "Mean_Frequency": {
+        "logistic": {
+          "brier_score": 0.09077630732139925,
+          "change_from_complete": 0.005893358664815357
+        },
+        "random_forest": {
+          "brier_score": 0.0831,
+          "change_from_complete": 0.0017652173913043495
+        }
+      },
+      "Median_Frequency": {
+        "logistic": {
+          "brier_score": 0.08699987579409695,
+          "change_from_complete": 0.002116927137513047
+        },
+        "random_forest": {
+          "brier_score": 0.08302880434782609,
+          "change_from_complete": 0.0016940217391304413
+        }
+      },
+      "Nonlinear_Feature": {
+        "logistic": {
+          "brier_score": 0.08782037828269018,
+          "change_from_complete": 0.0029374296261062832
+        },
+        "random_forest": {
+          "brier_score": 0.08075978260869565,
+          "change_from_complete": -0.0005749999999999922
+        }
+      },
+      "Peak_Frequency": {
+        "logistic": {
+          "brier_score": 0.09221282533902295,
+          "change_from_complete": 0.007329876682439049
+        },
+        "random_forest": {
+          "brier_score": 0.0902320652173913,
+          "change_from_complete": 0.008897282608695656
+        }
+      },
+      "Power_0_34Hz": {
+        "logistic": {
+          "brier_score": 0.08462120529261108,
+          "change_from_complete": -0.00026174336397281894
+        },
+        "random_forest": {
+          "brier_score": 0.07860597826086956,
+          "change_from_complete": -0.0027288043478260887
+        }
+      },
+      "Power_34_1Hz": {
+        "logistic": {
+          "brier_score": 0.08692964096977987,
+          "change_from_complete": 0.002046692313195972
+        },
+        "random_forest": {
+          "brier_score": 0.07971847826086956,
+          "change_from_complete": -0.0016163043478260863
+        }
+      },
+      "RMS": {
+        "logistic": {
+          "brier_score": 0.0995070232038953,
+          "change_from_complete": 0.014624074547311405
+        },
+        "random_forest": {
+          "brier_score": 0.08868749999999999,
+          "change_from_complete": 0.007352717391304345
+        }
+      },
+      "Sample_Entropy": {
+        "logistic": {
+          "brier_score": 0.11292959033560247,
+          "change_from_complete": 0.028046641679018575
+        },
+        "random_forest": {
+          "brier_score": 0.11683913043478258,
+          "change_from_complete": 0.03550434782608694
+        }
+      },
+      "Signal_Energy": {
+        "logistic": {
+          "brier_score": 0.08483100924529513,
+          "change_from_complete": -5.193941128876778e-05
+        },
+        "random_forest": {
+          "brier_score": 0.08072826086956521,
+          "change_from_complete": -0.0006065217391304362
+        }
+      }
+    },
+    "complete_brier_scores": {
+      "logistic": 0.0848829486565839,
+      "random_forest": 0.08133478260869564
+    },
+    "positive_rows": 36,
+    "rows": 184
+  },
   "holdout_by_missingness": {
     "complete_features": {
       "brier_scores": {
