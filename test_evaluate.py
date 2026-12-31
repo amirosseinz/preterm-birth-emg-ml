@@ -6,7 +6,14 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 
-from evaluate import feature_masking_audit, holdout_by_missingness, paired_auc_interval, row_membership_sha256, wilson_interval
+from evaluate import (
+    feature_masking_audit,
+    holdout_by_missingness,
+    paired_auc_interval,
+    paired_brier_interval,
+    row_membership_sha256,
+    wilson_interval,
+)
 
 
 class MissingnessTests(unittest.TestCase):
@@ -124,6 +131,25 @@ class EvaluationIntervalTests(unittest.TestCase):
                     paired_auc_interval(labels, a, b)
         with self.assertRaises(ValueError):
             paired_auc_interval([0, 1], [0, 1], [0, 1], n_resamples=0)
+
+    def test_brier_interval_preserves_paired_forecasts(self):
+        labels = [0, 0, 0, 1, 1, 1]
+        probabilities = [0.1, 0.6, 0.9, 0.3, 0.4, 0.8]
+        result = paired_brier_interval(labels, probabilities, probabilities, n_resamples=100)
+        self.assertEqual(result["difference"], 0)
+        self.assertEqual(result["confidence_interval"], [0, 0])
+
+    def test_brier_interval_preserves_class_counts_and_subtraction_order(self):
+        labels = [0, 0, 0, 1]
+        reference, candidate = [0, 0, 0, 0], [0.5, 0.5, 0.5, 1]
+        # Three negative-row losses increase by 0.25 and the positive-row loss drops by 1.
+        result = paired_brier_interval(labels, reference, candidate, n_resamples=100)
+        self.assertEqual(result["difference"], -0.0625)
+        self.assertEqual(result["confidence_interval"], [-0.0625, -0.0625])
+
+    def test_brier_interval_rejects_out_of_range_probabilities(self):
+        with self.assertRaises(ValueError):
+            paired_brier_interval([0, 1], [0, 1], [-0.1, 0.9])
 
 
 if __name__ == "__main__":

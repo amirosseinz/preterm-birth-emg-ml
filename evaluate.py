@@ -69,6 +69,15 @@ def wilson_interval(successes, trials):
 
 def paired_auc_interval(labels, reference, candidate, n_resamples=2000, seed=SEED):
     """Bootstrap the AUC difference while preserving paired rows and class counts."""
+    return _paired_metric_interval(labels, reference, candidate, roc_auc_score, n_resamples, seed)
+
+
+def paired_brier_interval(labels, reference, candidate, n_resamples=2000, seed=SEED):
+    """Bootstrap candidate minus reference Brier score on the same rows."""
+    return _paired_metric_interval(labels, reference, candidate, brier_score_loss, n_resamples, seed)
+
+
+def _paired_metric_interval(labels, reference, candidate, metric, n_resamples, seed):
     labels, reference, candidate = (np.asarray(values) for values in (labels, reference, candidate))
     if labels.ndim != 1 or reference.shape != labels.shape or candidate.shape != labels.shape:
         raise ValueError("Labels and both score arrays must have the same one-dimensional shape.")
@@ -76,6 +85,7 @@ def paired_auc_interval(labels, reference, candidate, n_resamples=2000, seed=SEE
         raise ValueError("Both label classes and finite prediction scores are required.")
     if type(n_resamples) is not int or n_resamples < 1:
         raise ValueError("n_resamples must be a positive integer.")
+    observed = metric(labels, candidate) - metric(labels, reference)
     positive = np.flatnonzero(labels == 1)
     negative = np.flatnonzero(labels == 0)
     rng = np.random.default_rng(seed)
@@ -85,11 +95,11 @@ def paired_auc_interval(labels, reference, candidate, n_resamples=2000, seed=SEE
             rng.choice(positive, len(positive)), rng.choice(negative, len(negative)),
         ))
         differences.append(
-            roc_auc_score(labels[indices], candidate[indices])
-            - roc_auc_score(labels[indices], reference[indices])
+            metric(labels[indices], candidate[indices])
+            - metric(labels[indices], reference[indices])
         )
     return {
-        "difference": float(roc_auc_score(labels, candidate) - roc_auc_score(labels, reference)),
+        "difference": float(observed),
         "confidence_interval": np.quantile(differences, [0.025, 0.975]).tolist(),
         "confidence_level": 0.95,
         "method": "stratified paired percentile bootstrap",
@@ -275,6 +285,11 @@ def evaluate(path, legacy_path=None, *, include_split_stability=False, include_f
             "reference": "logistic",
             "candidate": "random_forest",
             **paired_auc_interval(y_test, test_scores["logistic"], test_scores["random_forest"]),
+        },
+        "paired_brier_comparison": {
+            "reference": "logistic",
+            "candidate": "random_forest",
+            **paired_brier_interval(y_test, test_scores["logistic"], test_scores["random_forest"]),
         },
     }
     if legacy_path is not None:

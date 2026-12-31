@@ -258,6 +258,19 @@
     "reference": "logistic",
     "seed": 42
   },
+  "paired_brier_comparison": {
+    "candidate": "random_forest",
+    "confidence_interval": [
+      -0.02074860809542069,
+      0.00601947175767475
+    ],
+    "confidence_level": 0.95,
+    "difference": -0.007204165303040286,
+    "method": "stratified paired percentile bootstrap",
+    "n_resamples": 2000,
+    "reference": "logistic",
+    "seed": 42
+  },
   "pandas": "2.2.3",
   "prevalence_baseline": {
     "brier_score": 0.16000000000000003,

@@ -51,7 +51,9 @@ The evaluation reports 95% Wilson score intervals with the positive and negative
 
 The random forest minus logistic regression ROC AUC difference is **0.0010**, with a 95% paired bootstrap interval of **[-0.0614, 0.0527]**. This comparison does not establish an AUC advantage for random forest on the fixed holdout.
 
-The comparison resamples test rows jointly for both models, separately within the 40 positive and 160 negative rows. It uses 2,000 replicates, seed 42 and the 2.5th and 97.5th percentiles. These intervals assume independent test rows and condition on the fitted models and observed class counts. They exclude variation from retraining, different train/test splits, the synthetic data generation process and real-world distribution shifts. The original point metrics and split remain the same.
+The random forest minus logistic regression Brier score difference is **−0.0072**, with a 95% paired bootstrap interval of **[−0.0207, 0.0060]**. A negative difference means lower probability error for the forest. The interval includes zero.
+
+Both comparisons resample test rows jointly for the two models, separately within the 40 positive and 160 negative rows. They use 2,000 replicates, seed 42 and the 2.5th and 97.5th percentiles. These intervals assume independent test rows and condition on the fitted models and observed class counts. They exclude variation from retraining, different train/test splits, the synthetic data generation process and real-world distribution shifts.
 
 [Wilson interval reference](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) · [Paired bootstrap reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html)
 
